@@ -7,6 +7,7 @@ namespace ConsoleApp2026
 	{
 		public long Part1()
 		{
+			PuzzleContext.Answer1 = 228101132;
 			PuzzleContext.UseExample = false;
 			var list = Parse(PuzzleContext.Input);
 			var counts = list.GroupBy(i => i).Select(g => new { Count = g.Count(), Key = g.Key }).OrderByDescending(x => x.Count).ToList();
@@ -18,6 +19,7 @@ namespace ConsoleApp2026
 
 		public long Part2()
 		{
+			PuzzleContext.Answer2 = 82294380;
 			PuzzleContext.UseExample = false;
 			var list = Parse(PuzzleContext.Input);
 			var counts = list.GroupBy(i => i).Select(g => new { Count = g.Count(), Key = g.Key }).OrderBy(x => x.Count).ToList();
