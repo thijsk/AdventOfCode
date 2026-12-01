@@ -15,8 +15,18 @@
         "activityBarBadge.foreground": "#e7e7e7",
         "commandCenter.border": "#15202b99",
         "sash.hoverBorder": "#f991ce",
-        "statusBarItem.remoteBackground": "#f760b8",
-        "statusBarItem.remoteForeground": "#15202b"
+        "statusBarItem.remoteBackground": "#93f30c",
+        "statusBarItem.remoteForeground": "#15202b",
+        "activityBar.activeBorder": "#15202b",
+        "activityBarTop.activeBackground": "#f991ce",
+        "activityBarTop.activeBorder": "#15202b",
+        "activityBarTop.background": "#f991ce",
+        "activityBarTop.foreground": "#15202b",
+        "activityBarTop.inactiveForeground": "#15202b99",
+        "commandCenter.foreground": "#15202b",
+        "statusBar.debuggingBackground": "#f760b8",
+        "statusBar.debuggingForeground": "#15202b",
+        "statusBar.inactiveBackground": "#f760b8"
     },
     "peacock.color": "#f760b8"
 }
