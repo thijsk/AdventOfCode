@@ -6,7 +6,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Numerics.Vectors" Version="4.6.0" />
     <PackageReference Include="TextCopy" Version="6.2.1" />
   </ItemGroup>
 </Project>
