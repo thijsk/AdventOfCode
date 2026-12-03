@@ -3,7 +3,7 @@ using TextCopy;
 
 var dayClasses = DayRunner.GetAllIDays();
 var dayClass = dayClasses
-	.Where(d => d.Name == "Day01")
+	//.Where(d => d.Name == "Day01")
 	.Last();
 
 var runner = new DayRunner(dayClass);
