@@ -9,9 +9,9 @@ namespace ConsoleApp2026
 	{
 		public Day04()
 		{
-			PuzzleContext.UseExample = false;
+			PuzzleContext.UseExample = true;
 			PuzzleContext.Answer1 = 8157;
-			PuzzleContext.Answer2 = 0;
+			PuzzleContext.Answer2 = 1675;
 		}
 
 		public long Part1()
@@ -27,36 +27,40 @@ namespace ConsoleApp2026
 
 		private long FindShortestMatch(string barcode)
 		{
-			bool fits = false;
-			string pattern = string.Empty;
-			long n = 0;
-			while (!fits)
+			for (int length = 1; ; length++)
 			{
-				n++;
-				pattern = PatternFor(n);
+				var pattern = PatternFor(barcode, length);
 
 				ConsoleX.WriteLine($"Try: {pattern}");
 
-				fits = PatternMatchesBarcode(pattern, barcode);
+				var fits = PatternMatchesBarcode(pattern, barcode);
 
 				ConsoleX.WriteLine(fits);
-			}
 
-			return pattern.Length;
+				if (fits)
+					return length;
+			}
 		}
 
-		// 1 -> r, 2 -> o, ... 6 -> v, 7 -> rr, 8 -> ro, ... (like spreadsheet column names)
-		private static string PatternFor(long n)
+		// The only pattern of this length that can fit is the start of the barcode itself.
+		// Where the barcode has a '?', look one pattern-length further (and further) for the real letter.
+		private static string PatternFor(string barcode, int length)
 		{
 			const string colors = "roygbv";
-			var pattern = string.Empty;
-			while (n > 0)
+			var pattern = new char[length];
+			for (int p = 0; p < length; p++)
 			{
-				n--;
-				pattern = colors[(int)(n % colors.Length)] + pattern;
-				n /= colors.Length;
+				pattern[p] = colors[0]; // only '?' at this position: any color fits
+				for (int i = p; i < barcode.Length; i += length)
+				{
+					if (barcode[i] != '?')
+					{
+						pattern[p] = barcode[i];
+						break;
+					}
+				}
 			}
-			return pattern;
+			return new string(pattern);
 		}
 
 		private bool PatternMatchesBarcode(string pattern, string barcode)
@@ -77,7 +81,9 @@ namespace ConsoleApp2026
 
 		public long Part2()
 		{
-			return 0;
+			var barcode = string.Join("", PuzzleContext.Input);
+
+			return FindShortestMatch(barcode);
 		}
 	}
 }
