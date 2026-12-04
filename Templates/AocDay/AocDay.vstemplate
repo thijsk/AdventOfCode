@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Item" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>Advent of Code Day</Name>
+    <Description>DayNN.cs (IDay) plus DayNN.txt and DayNN-Example.txt input files</Description>
+    <TemplateID>AdventOfCode.Day</TemplateID>
+    <ProjectType>CSharp</ProjectType>
+    <DefaultName>Day05.cs</DefaultName>
+  </TemplateData>
+  <TemplateContent>
+    <ProjectItem ReplaceParameters="true" TargetFileName="$fileinputname$.cs">Day.cs</ProjectItem>
+    <ProjectItem ReplaceParameters="false" TargetFileName="$fileinputname$.txt">Day.txt</ProjectItem>
+    <ProjectItem ReplaceParameters="false" TargetFileName="$fileinputname$-Example.txt">Day-Example.txt</ProjectItem>
+  </TemplateContent>
+</VSTemplate>
