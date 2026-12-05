@@ -28,7 +28,7 @@ namespace Common
 
         public static IEnumerable<IEnumerable<T>> GetPermutations<T>(this IList<T> source)
         {
-            return source.GetPermutations(source.Count());
+            return source.GetPermutations(source.Count);
         }
 
         public static IEnumerable<IEnumerable<T>> GetPermutations<T>(this IEnumerable<T> source, int length)
@@ -99,7 +99,7 @@ namespace Common
         public static IEnumerable<(IList<T> first, IList<T> second)> GetAllBinaryPartitions<T>(this IEnumerable<T> source)
         {
             var enumerable = source as IList<T> ?? source.ToList();
-            var n = enumerable.Count();
+            var n = enumerable.Count;
 
             // Generate all possible combinations of indices
             for (int i = 0; i < (1 << n); i++)
@@ -178,5 +178,15 @@ namespace Common
 
             return result;
         }
-    }
+
+		public static IEnumerable<IEnumerable<T>> GetPermutationsWithRepetition<T>(this IEnumerable<T> source, int length)
+		{
+			var list = source as IList<T> ?? source.ToList();
+
+			if (length == 0) return new[] { Enumerable.Empty<T>() };
+
+			return list.GetPermutationsWithRepetition(length - 1)
+				.SelectMany(t => list, (t1, t2) => t1.Concat(new[] { t2 }));
+		}
+	}
 }
