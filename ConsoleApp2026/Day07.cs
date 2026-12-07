@@ -37,6 +37,8 @@ namespace ConsoleApp2026
 
 		public long Part2()
 		{
+			// I did figure out that we can go in reverse and that this is a "solve for x" (literaly)
+			// I'm not doing Z3 by hand in 2026; neither am I implementing gaussian elimination. Thanks 🤖
 			var (x, y) = Survey("X", PuzzleContext.Input);   
 			// or: Triangulate("X", PuzzleContext.Input) with Z3
 

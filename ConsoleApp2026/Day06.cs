@@ -1,5 +1,4 @@
 using Common;
-using System.Diagnostics;
 
 namespace ConsoleApp2026
 {
@@ -108,32 +107,25 @@ namespace ConsoleApp2026
 
 			FillGrid(lights, grid);
 
-			grid = grid.FlipHorizontal();
-			grid = grid.RotateRight();
+			grid = Orient(grid);
 
 			var l1 = grid.Find(1).First();
-			var l2 = grid.Find(2).First();
-			var l3 = grid.Find(3).First();
-
-
-			// from left to right should be 2, 1, 3
-			// from top to bottom should be 1, 3, 2
-			Debug.Assert(l2.x < l1.x && l1.x < l3.x &&
-				l1.y < l3.y && l3.y < l2.y);
+			// var l2 = grid.Find(2).First();
+			// var l3 = grid.Find(3).First();
 
 			var xoffset = 47 - l1.x;
 			var yoffset = 30 - l1.y;
 
-			l1.x += xoffset;
-			l1.y += yoffset;
+			// l1.x += xoffset;
+			// l1.y += yoffset;
 
-			l2.x += xoffset;
-			l2.y += yoffset;
+			// l2.x += xoffset;
+			// l2.y += yoffset;
 
-			l3.x += xoffset;
-			l3.y += yoffset;
+			// l3.x += xoffset;
+			// l3.y += yoffset;
 
-			Console.WriteLine($"{l1} {l2} {l3}");
+			// Console.WriteLine($"{l1} {l2} {l3}");
 
 			var l2026 = grid.Find(2026).First();
 
@@ -142,6 +134,35 @@ namespace ConsoleApp2026
 
 			Console.WriteLine($"{x},{y}");
 			return 2026;
+		}
+
+		/// <summary>
+		/// Try all 8 orientations (4 rotations, with and without flip) until
+		/// lights 1, 2 and 3 are in the right place:
+		/// from left to right 2, 1, 3; from top to bottom 1, 3, 2.
+		/// </summary>
+		private static long[,] Orient(long[,] grid)
+		{
+			for (var flip = 0; flip < 2; flip++)
+			{
+				for (var rot = 0; rot < 4; rot++)
+				{
+					var l1 = grid.Find(1).First();
+					var l2 = grid.Find(2).First();
+					var l3 = grid.Find(3).First();
+
+					if (l2.x < l1.x && l1.x < l3.x &&
+						l1.y < l3.y && l3.y < l2.y)
+					{
+						return grid;
+					}
+
+					grid = grid.RotateRight();
+				}
+				grid = grid.FlipHorizontal();
+			}
+
+			throw new InvalidOperationException("No orientation matches");
 		}
 	}
 }
