@@ -97,5 +97,34 @@ namespace Common
 		{
 			return (long)Math.Pow(baseValue, exponent);
 		}
+
+		/// <summary>
+		/// Exact integer square root: the largest r with r * r &lt;= value.
+		/// Math.Sqrt works on doubles and can be off by one for large longs; this corrects for that.
+		/// </summary>
+		public static long IntegerSqrt(long value)
+		{
+			if (value < 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(value), "Square root of a negative number.");
+			}
+			if (value < 2)
+			{
+				return value;
+			}
+
+			long r = (long)Math.Sqrt(value);
+
+			// Compare via division instead of r * r, so (r + 1) * (r + 1) can't overflow near long.MaxValue
+			while (r > value / r)
+			{
+				r--;
+			}
+			while (r + 1 <= value / (r + 1))
+			{
+				r++;
+			}
+			return r;
+		}
     }
 }
