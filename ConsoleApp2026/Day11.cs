@@ -27,44 +27,36 @@ namespace ConsoleApp2026
 			return n;
 		}
 
+		// start at 2026 and undo the instructions, last one first, to find every location ID that ends up there
 		public long Part2()
 		{
-			var instructions = PuzzleContext.Input.Select(line => new RangeInstruction(line));
+			var instructions = PuzzleContext.Input.Select(line => new RangeInstruction(line)).Reverse();
 
-			// every location ID once; ±2^60 is far enough out that nothing beyond it can drift to 2026
-			List<(long From, long To, long Count)> ranges = [(-(1L << 60), 1L << 60, 1)];
+			List<(long From, long To)> ranges = [(2026, 2026)];
 			foreach (var instruction in instructions)
 			{
-				ranges = Merge(ranges.SelectMany(instruction.Forward));
+				ranges = JoinTouching(ranges.SelectMany(instruction.Backward));
 			}
 
-			return ranges.Single(r => r.From == 2026 && 2026 == r.To).Count;
+			// every location ID leads to exactly one output, so the ranges never overlap: just add up their sizes
+			return ranges.Sum(r => r.To - r.From + 1);
 		}
 
-		// where ranges overlap, their counts add up
-		private static List<(long From, long To, long Count)> Merge(IEnumerable<(long From, long To, long Count)> ranges)
+		// ranges that touch (or overlap) become one range; without this the list explodes
+		private static List<(long From, long To)> JoinTouching(IEnumerable<(long From, long To)> ranges)
 		{
-			// walking along the number line, the count goes up where a range starts and down right after it ends
-			var countChanges = new SortedDictionary<long, long>();
-			foreach (var (from, to, count) in ranges)
+			var result = new List<(long From, long To)>();
+			foreach (var range in ranges.OrderBy(r => r.From))
 			{
-				countChanges[from] = countChanges.GetValueOrDefault(from) + count;
-				countChanges[to + 1] = countChanges.GetValueOrDefault(to + 1) - count;
-			}
-
-			var result = new List<(long From, long To, long Count)>();
-			long currentCount = 0;
-			long start = 0;
-			foreach (var (position, change) in countChanges)
-			{
-				// the count changes here, so the stretch since the previous change ends just before this position
-				if (currentCount != 0)
+				var previous = result.LastOrDefault();
+				if (result.Count > 0 && range.From <= previous.To + 1)
 				{
-					result.Add((start, position - 1, currentCount));
+					result[^1] = (previous.From, Math.Max(previous.To, range.To));
 				}
-
-				currentCount += change;
-				start = position;
+				else
+				{
+					result.Add(range);
+				}
 			}
 
 			return result;
@@ -77,14 +69,14 @@ namespace ConsoleApp2026
 		private readonly (long From, long To)? applies;
 		private readonly (long From, long To)? skips;
 
-		// maps an input range to its output range (when applied)
-		private readonly Func<(long From, long To), (long From, long To)> apply;
+		// maps an output range back to the input range that produced it (when applied)
+		private readonly Func<(long From, long To), (long From, long To)> undo;
 
 		public RangeInstruction(string line)
 		{
 			string[] tokens = line.Replace("acc = ", "").Split(' ');
 
-			(apply, applies, skips) = tokens switch
+			(undo, applies, skips) = tokens switch
 			{
 				[.. var op, "if", "acc", "<", var t] when long.Parse(t) is var v => (ParseOp(op), (long.MinValue, v - 1), (v, long.MaxValue)),
 				[.. var op, "if", "acc", ">", var t] when long.Parse(t) is var v => (ParseOp(op), (v + 1, long.MaxValue), (long.MinValue, v)),
@@ -93,28 +85,29 @@ namespace ConsoleApp2026
 
 			Func<(long From, long To), (long From, long To)> ParseOp(string[] op) => op switch
 			{
-				["acc", "+", var n] when long.Parse(n) is var v => r => (r.From + v, r.To + v),
-				// mirroring flips the range, so the old end becomes the new start
+				// undo a shift by shifting back
+				["acc", "+", var n] when long.Parse(n) is var v => r => (r.From - v, r.To - v),
+
+				// mirroring again undoes a mirror; it flips the range, so the old end becomes the new start
 				[var n, "-", "acc"] when long.Parse(n) is var v => r => (v - r.To, v - r.From),
+
 				_ => throw new FormatException(line),
 			};
 		}
 
-		public IEnumerable<(long From, long To, long Count)> Forward((long From, long To, long Count) input)
+		// which inputs could have produced this output range?
+		public IEnumerable<(long From, long To)> Backward((long From, long To) output)
 		{
-			var range = (input.From, input.To);
-
-			// untouched part stays where it is
-			if (Intersect(range, skips) is { } untouched)
+			// the instruction was skipped: the input already was the output
+			if (Intersect(output, skips) is { } untouched)
 			{
-				yield return (untouched.From, untouched.To, input.Count);
+				yield return untouched;
 			}
 
-			// changed part moves (and maybe flips)
-			if (Intersect(range, applies) is { } changed)
+			// the instruction was applied: undo it, but only keep inputs for which it really applies
+			if (Intersect(undo(output), applies) is { } changed)
 			{
-				var (from, to) = apply(changed);
-				yield return (from, to, input.Count);
+				yield return changed;
 			}
 		}
 
